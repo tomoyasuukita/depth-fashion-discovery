@@ -687,18 +687,12 @@ span[data-baseweb="tag"]{
     color:#111;
 }
 
-.hero-panel{
-    min-height:420px;
-    border:1px solid #111;
-    padding:1.5rem;
-    display:flex;
-    flex-direction:column;
-    justify-content:space-between;
-    background:#e9e5da;
+.visual-strip{
+    border-top:1px solid #111;
+    border-bottom:1px solid #111;
+    padding:1rem 0;
+    margin:1.2rem 0 2rem;
 }
-.hero-index{font-size:.67rem;letter-spacing:.18em}
-.hero-big{font-size:clamp(2.7rem,5vw,5.4rem);line-height:.88;letter-spacing:-.06em;font-weight:700}
-.hero-small{max-width:31rem;font-size:.9rem;line-height:1.55}
 .product-ready{border:1px solid #111;padding:1rem;margin:.8rem 0;background:#f7f5ee}
 .product-ready strong{display:block;margin-bottom:.35rem}
 </style>
@@ -714,7 +708,7 @@ span[data-baseweb="tag"]{
 st.markdown(
     """
 <div class='k'>
-DEPTH / INDEPENDENT FASHION DISCOVERY FROM JAPAN
+DEPTH / JAPANESE FASHION DISCOVERY / V0.7.1
 </div>
 <div class='rule'></div>
 """,
@@ -736,8 +730,8 @@ with a:
     st.title("GO\nDEEPER.")
 
     st.write(
-        "Start with what you know. "
-        "Discover what you didn't know to search for."
+        "Discover Japanese fashion you didn't know to search for. "
+        "Start with a brand, shop or line you already like — then go deeper."
     )
 
     st.markdown(
@@ -748,19 +742,58 @@ with a:
 
 with b:
 
+    hero_images = [
+        "https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=84",
+        "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=84",
+        "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=84",
+    ]
+
+    h1, h2 = st.columns([1.35, .65], gap="small")
+
+    with h1:
+        st.image(hero_images[0], use_container_width=True)
+
+    with h2:
+        st.image(hero_images[1], use_container_width=True)
+        st.image(hero_images[2], use_container_width=True)
+
     st.markdown(
-        """
-        <div class="hero-panel">
-            <div class="hero-index">01 — START ANYWHERE</div>
-            <div class="hero-big">BRAND<br>LINE<br>SHOP</div>
-            <div class="hero-small">
-                Begin with something you already like.<br>
-                DEPTH connects it to a less obvious next discovery.
-            </div>
-        </div>
-        """,
+        "<div class='world'>EDITORIAL MOOD / FASHION, UTILITY, OUTDOOR / NOT PRODUCT IMAGERY</div>",
         unsafe_allow_html=True
     )
+
+
+# ============================================================
+# DISCOVERY PREVIEW
+# ============================================================
+
+st.markdown(
+    """
+<div class='visual-strip'>
+<div class='k'>DISCOVERY PREVIEW / START WITH A FEELING</div>
+</div>
+""",
+    unsafe_allow_html=True
+)
+
+preview_names = [
+    x for x in ["AURALEE", "meanswhile", "A.PRESSE", "nanamica"]
+    if x.lower() in BY_NAME
+]
+
+preview_cols = st.columns(len(preview_names) if preview_names else 1)
+
+for col, name in zip(preview_cols, preview_names):
+    with col:
+        v = visual_for(name)
+        st.image(v["image"], use_container_width=True)
+        st.markdown(f"<div class='world'>{v['world']}</div>", unsafe_allow_html=True)
+        st.markdown(f"**{name}**")
+
+st.caption(
+    "A glimpse of the worlds DEPTH can connect. These are editorial mood images, "
+    "not official product photography. Authorized real product imagery is the next data layer."
+)
 
 
 # ============================================================
