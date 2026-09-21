@@ -204,8 +204,10 @@ def entity_depth(name):
 #
 # IMPORTANT:
 #
-# These are VISUAL MOOD images.
-# They are NOT official product photography.
+# TEMPORARY MVP VISUALS ONLY.
+# They are NOT official product photography and must never be presented
+# as a real product, model, archive item, or collaboration.
+# Approved retailer/affiliate imagery can replace them later.
 #
 # The objective is:
 #
@@ -663,7 +665,6 @@ h3{
 }
 
 div[data-testid="stImage"] img{
-    filter:saturate(.72);
     border-radius:0;
 }
 
@@ -686,6 +687,20 @@ span[data-baseweb="tag"]{
     color:#111;
 }
 
+.hero-panel{
+    min-height:420px;
+    border:1px solid #111;
+    padding:1.5rem;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    background:#e9e5da;
+}
+.hero-index{font-size:.67rem;letter-spacing:.18em}
+.hero-big{font-size:clamp(2.7rem,5vw,5.4rem);line-height:.88;letter-spacing:-.06em;font-weight:700}
+.hero-small{max-width:31rem;font-size:.9rem;line-height:1.55}
+.product-ready{border:1px solid #111;padding:1rem;margin:.8rem 0;background:#f7f5ee}
+.product-ready strong{display:block;margin-bottom:.35rem}
 </style>
 """,
     unsafe_allow_html=True
@@ -733,15 +748,17 @@ with a:
 
 with b:
 
-    hero = visual_for("WTAPS")
-
-    st.image(
-        hero["image"],
-        use_container_width=True
-    )
-
     st.markdown(
-        "<div class='world'>VISUAL MOOD / TOKYO UTILITY</div>",
+        """
+        <div class="hero-panel">
+            <div class="hero-index">01 — START ANYWHERE</div>
+            <div class="hero-big">BRAND<br>LINE<br>SHOP</div>
+            <div class="hero-small">
+                Begin with something you already like.<br>
+                DEPTH connects it to a less obvious next discovery.
+            </div>
+        </div>
+        """,
         unsafe_allow_html=True
     )
 
@@ -826,17 +843,17 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-default_taste = [
-    x
-    for x in ["WTAPS", "1LDK"]
-    if x in choices
-]
+st.markdown(
+    "Choose up to five brands, shops or lines you already like. "
+    "There is no required starting brand."
+)
 
 selected = st.multiselect(
     "Taste",
     choices,
-    default=default_taste,
+    default=[],
     max_selections=5,
+    placeholder="Start with a brand, shop or line…",
     label_visibility="collapsed"
 )
 
@@ -845,7 +862,7 @@ c1, c2, c3, c4 = st.columns(4)
 with c1:
     military = st.toggle(
         "MILITARY",
-        True
+        False
     )
 
 with c2:
@@ -996,7 +1013,7 @@ if selected:
             )
 
             st.markdown(
-                "<div class='world'>VISUAL MOOD / NOT PRODUCT IMAGE</div>",
+                "<div class='world'>EDITORIAL MOOD / NOT A PRODUCT</div>",
                 unsafe_allow_html=True
             )
 
@@ -1131,6 +1148,18 @@ DISCOVERY DETAIL
 
             st.write(
                 detail_visual["note"]
+            )
+
+            st.markdown(
+                """
+                <div class="product-ready">
+                    <strong>PRODUCT DISCOVERY / COMING NEXT</strong>
+                    Real product, look and archive imagery will appear here only
+                    when an approved retailer, affiliate feed or other authorized
+                    source is connected. DEPTH will not substitute AI-made products.
+                </div>
+                """,
+                unsafe_allow_html=True
             )
 
             if detail_entity:
@@ -1409,8 +1438,14 @@ START SOMEWHERE
         unsafe_allow_html=True
     )
 
+    st.markdown("### Start with something you already like.")
     st.write(
-        "Choose a brand, shop or line you already know."
+        "Choose a brand, shop or line above. DEPTH will use that starting point "
+        "to surface a familiar connection, a deeper cut and a less obvious discovery."
+    )
+    st.caption(
+        "Models, sneakers, collaborations and archive pieces are planned for the "
+        "Fashion Graph as verified data sources are connected."
     )
 
 
@@ -1429,12 +1464,14 @@ COME BACK DEEPER
 )
 
 st.markdown(
-    "### New connections. New labels. New reasons to keep digging."
+    "### Save what hits. Return for what you did not know to search for."
 )
 
 st.caption(
-    "DEPTH is designed to evolve as new Japanese labels, "
-    "projects, collaborations and connections are discovered."
+    "DEPTH is building a Fashion Graph across brands, lines, shops, models, "
+    "collaborations and — later — archive pieces. Current behavior events are "
+    "measured for validation; recommendation rules are not automatically rewritten "
+    "from low-volume data."
 )
 
 
