@@ -695,6 +695,13 @@ span[data-baseweb="tag"]{
 }
 .product-ready{border:1px solid #111;padding:1rem;margin:.8rem 0;background:#f7f5ee}
 .product-ready strong{display:block;margin-bottom:.35rem}
+.discovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:.8rem 0 1.2rem}
+.discovery-tile{border:1px solid #111;background:#f7f5ee;padding:12px;min-height:118px}
+.discovery-tile .eyebrow{font-size:.58rem;letter-spacing:.13em;color:#6f6f69;margin-bottom:18px}
+.discovery-tile .name{font-size:1.18rem;line-height:1;font-weight:700;letter-spacing:-.035em}
+.discovery-tile .meta{margin-top:7px;font-size:.62rem;line-height:1.35;color:#666;text-transform:uppercase;letter-spacing:.08em}
+.route-note{font-size:.72rem;color:#666;line-height:1.55;margin:.2rem 0 1rem}
+@media (max-width:768px){.block-container{max-width:100%;padding:1rem .85rem 4.5rem}h1{font-size:clamp(3.2rem,20vw,5.6rem)!important}.discovery-grid{gap:8px}.discovery-tile{min-height:108px;padding:10px}}
 </style>
 """,
     unsafe_allow_html=True
@@ -708,7 +715,7 @@ span[data-baseweb="tag"]{
 st.markdown(
     """
 <div class='k'>
-DEPTH / JAPANESE FASHION DISCOVERY / V0.7.1
+DEPTH / JAPANESE FASHION DISCOVERY / V0.7.2
 </div>
 <div class='rule'></div>
 """,
@@ -742,57 +749,36 @@ with a:
 
 with b:
 
-    hero_images = [
-        "https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=84",
-        "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=84",
-        "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=84",
-    ]
-
-    h1, h2 = st.columns([1.35, .65], gap="small")
-
-    with h1:
-        st.image(hero_images[0], use_container_width=True)
-
-    with h2:
-        st.image(hero_images[1], use_container_width=True)
-        st.image(hero_images[2], use_container_width=True)
+    st.image(
+        "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1000&q=84",
+        use_container_width=True
+    )
 
     st.markdown(
-        "<div class='world'>EDITORIAL MOOD / FASHION, UTILITY, OUTDOOR / NOT PRODUCT IMAGERY</div>",
+        "<div class='world'>DEPTH EDITORIAL / DISCOVERY STARTS HERE</div>",
         unsafe_allow_html=True
     )
 
 
 # ============================================================
-# DISCOVERY PREVIEW
+# DISCOVERY ROUTES
 # ============================================================
 
 st.markdown(
     """
 <div class='visual-strip'>
-<div class='k'>DISCOVERY PREVIEW / START WITH A FEELING</div>
+<div class='k'>DISCOVERY ROUTES / PICK A DOOR</div>
 </div>
+
+<div class='discovery-grid'>
+  <div class='discovery-tile'><div class='eyebrow'>BRAND →</div><div class='name'>Known<br>to unknown.</div><div class='meta'>Brand → Line → Collaboration</div></div>
+  <div class='discovery-tile'><div class='eyebrow'>MODEL →</div><div class='name'>Beyond<br>the obvious.</div><div class='meta'>Icon → Alternative → Archive</div></div>
+  <div class='discovery-tile'><div class='eyebrow'>SHOP →</div><div class='name'>Follow<br>the curator.</div><div class='meta'>Shop → Label → Connection</div></div>
+  <div class='discovery-tile'><div class='eyebrow'>TASTE →</div><div class='name'>Start with<br>a feeling.</div><div class='meta'>Utility / Minimal / Heritage / Technical</div></div>
+</div>
+<div class='route-note'>Navigation first. Real product and model imagery will be connected only from authorized sources.</div>
 """,
     unsafe_allow_html=True
-)
-
-preview_names = [
-    x for x in ["AURALEE", "meanswhile", "A.PRESSE", "nanamica"]
-    if x.lower() in BY_NAME
-]
-
-preview_cols = st.columns(len(preview_names) if preview_names else 1)
-
-for col, name in zip(preview_cols, preview_names):
-    with col:
-        v = visual_for(name)
-        st.image(v["image"], use_container_width=True)
-        st.markdown(f"<div class='world'>{v['world']}</div>", unsafe_allow_html=True)
-        st.markdown(f"**{name}**")
-
-st.caption(
-    "A glimpse of the worlds DEPTH can connect. These are editorial mood images, "
-    "not official product photography. Authorized real product imagery is the next data layer."
 )
 
 
@@ -890,36 +876,23 @@ selected = st.multiselect(
     label_visibility="collapsed"
 )
 
-c1, c2, c3, c4 = st.columns(4)
+c1, c2, c3, c4, c5 = st.columns(5)
 
 with c1:
-    military = st.toggle(
-        "MILITARY",
-        False
-    )
-
+    street = st.toggle("STREET", False)
 with c2:
-    technical = st.toggle(
-        "TECHNICAL",
-        False
-    )
-
+    military = st.toggle("MILITARY", False)
 with c3:
-    minimal = st.toggle(
-        "MINIMAL",
-        False
-    )
-
+    technical = st.toggle("TECHNICAL", False)
 with c4:
-    heritage = st.toggle(
-        "HERITAGE",
-        False
-    )
-
+    minimal = st.toggle("MINIMAL", False)
+with c5:
+    heritage = st.toggle("HERITAGE", False)
 
 extra = {}
 
 for k, v in [
+    ("street", street),
     ("military", military),
     ("technical", technical),
     ("minimal", minimal),
@@ -1056,6 +1029,7 @@ if selected:
             )
 
             st.caption(copy)
+            st.caption("OPEN → WHY THIS → SAVE / GO DEEPER / FIND IT")
 
 
             if st.button(
