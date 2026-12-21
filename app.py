@@ -1603,18 +1603,22 @@ with st.sidebar:
 
     st.markdown("---")
 
-    st.markdown(
-        f"**MY DEPTH — "
-        f"{len(st.session_state.saved_entities)} SAVED**"
+    saved_total = (
+        len(st.session_state.saved_entities)
+        + len(st.session_state.saved_products)
     )
+    st.markdown(f"**MY DEPTH — {saved_total} SAVED**")
 
-    if st.session_state.saved_entities:
+    if saved_total:
 
         for name in st.session_state.saved_entities:
+            st.caption(f"↘ {name}")
 
-            st.caption(
-                f"↘ {name}"
-            )
+        catalog_by_id = {p.product_id: p for p in _catalog()}
+        for pid in st.session_state.saved_products:
+            item = catalog_by_id.get(pid)
+            if item:
+                st.caption(f"↘ {item.brand} — {item.model_name}")
 
     else:
 
