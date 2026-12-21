@@ -86,6 +86,27 @@ if "saved_entities" not in st.session_state:
 if "saved_products" not in st.session_state:
     st.session_state.saved_products = []
 
+if "lang" not in st.session_state:
+    st.session_state.lang = "ja"
+
+
+def t(ja, en):
+    return ja if st.session_state.lang == "ja" else en
+
+
+AXIS_LABELS_JA = {
+    "functional_beauty": "機能美",
+    "retro_future": "レトロ×未来",
+    "utility_detail": "実用ディテール",
+    "alternative_model": "派生モデル",
+    "outdoor_city": "アウトドア×街",
+    "design_twist": "意外な形",
+    "color_character": "色の個性",
+    "relaxed_volume": "ゆとり",
+    "archive_story": "歴史・背景",
+    "low_logo": "ロゴに頼らない",
+}
+
 if "focus" not in st.session_state:
     st.session_state.focus = None
 
@@ -613,10 +634,10 @@ def render_products(seed_brands, key_prefix, heading="PRODUCT DISCOVERY"):
         f"<div class='rule'></div><div class='k'>{heading}</div>",
         unsafe_allow_html=True,
     )
-    st.caption(
-        "Real models, judged by design — not by logo. "
-        "WHY THIS shows the Taste DNA axes behind each pick."
-    )
+    st.caption(t(
+        "ロゴではなく、デザインで選んだ実在のモデル。",
+        "Real models, judged by design — not by logo.",
+    ))
 
     groups = {}
     for s in visible:
@@ -626,27 +647,47 @@ def render_products(seed_brands, key_prefix, heading="PRODUCT DISCOVERY"):
         items = groups.get(cls, [])[:3]
         if not items:
             continue
-        st.markdown(f"<div class='k'>{cls}</div>", unsafe_allow_html=True)
+        gloss = {"CORE": "王道", "NEAR": "近いけど新しい",
+                 "DISCOVERY": "意外な出会い"}[cls]
+        st.markdown(
+            f"<div class='k'>{cls} — {gloss}</div>"
+            if st.session_state.lang == "ja"
+            else f"<div class='k'>{cls}</div>",
+            unsafe_allow_html=True,
+        )
         cols = st.columns(len(items))
         for col, s in zip(cols, items):
             p = s.product
             with col:
                 if p.image_displayable:
                     st.image(p.image_url, width="stretch")
-                st.markdown(
-                    f"<div class='cardtitle'>{p.brand}</div>",
-                    unsafe_allow_html=True,
-                )
+                else:
+                    # No licensed image yet: a bold typographic block
+                    # carries the card instead of a fake product photo.
+                    st.markdown(
+                        f"<div class='pblock pblock-{cls.lower()}'>"
+                        f"<div class='pblock-cat'>{(p.category or '').upper()}</div>"
+                        f"<div class='pblock-brand'>{p.brand}</div></div>",
+                        unsafe_allow_html=True,
+                    )
                 st.markdown(f"**{p.model_name}**")
                 meta = " / ".join(
-                    x for x in [p.category, p.country, p.color] if x
+                    x for x in [p.country, p.color] if x
                 )
                 if meta:
                     st.caption(meta.upper())
-                st.caption("WHY THIS — " + s.why)
-                if s.top_axes:
-                    st.caption(
-                        " · ".join(AXIS_LABELS[a] for a in s.top_axes)
+                why = (p.raw.get("why_this_ja") or "").strip() \
+                    if st.session_state.lang == "ja" else s.why
+                st.caption(why or s.why)
+                for axis in s.top_axes:
+                    label = AXIS_LABELS_JA[axis] \
+                        if st.session_state.lang == "ja" else AXIS_LABELS[axis]
+                    value = int(p.dna[axis])
+                    st.markdown(
+                        f"<div class='dna-row'><span>{label}</span>"
+                        f"<div class='dna-bar'><div style='width:{value}%'>"
+                        f"</div></div></div>",
+                        unsafe_allow_html=True,
                     )
                 if p.price_displayable:
                     st.caption(
@@ -664,7 +705,7 @@ def render_products(seed_brands, key_prefix, heading="PRODUCT DISCOVERY"):
                     st.rerun()
                 url = (p.affiliate_url or p.product_url or "").strip()
                 if url:
-                    st.link_button("FIND IT ↗", url)
+                    st.link_button(t("買える場所 ↗", "FIND IT ↗"), url)
 
 
 # ============================================================
@@ -802,6 +843,21 @@ span[data-baseweb="tag"]{
 .discovery-tile .name{font-size:1.18rem;line-height:1;font-weight:700;letter-spacing:-.035em}
 .discovery-tile .meta{margin-top:7px;font-size:.62rem;line-height:1.35;color:#666;text-transform:uppercase;letter-spacing:.08em}
 .route-note{font-size:.72rem;color:#666;line-height:1.55;margin:.2rem 0 1rem}
+.pblock{aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:space-between;padding:14px;margin-bottom:10px}
+.pblock-core{background:#d8ff3d;color:#111}
+.pblock-near{background:#e8e4d8;color:#111}
+.pblock-discovery{background:#111;color:#d8ff3d}
+.pblock-cat{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.pblock-brand{font-size:1.5rem;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.dna-row{display:flex;align-items:center;gap:8px;font-size:.68rem;color:#555;margin:2px 0}
+.dna-row span{min-width:6.5em}
+.dna-bar{flex:1;height:5px;background:#ddd}
+.dna-bar div{height:100%;background:#111}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}
+.step{border:1px solid #111;padding:12px;background:#f7f5ee}
+.step .n{font-size:1.6rem;font-weight:800}
+.step .jp{font-weight:700}
+.step .en{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:#666}
 @media (max-width:768px){.block-container{max-width:100%;padding:1rem .85rem 4.5rem}h1{font-size:clamp(3.2rem,20vw,5.6rem)!important}.discovery-grid{gap:8px}.discovery-tile{min-height:108px;padding:10px}}
 </style>
 """,
@@ -810,77 +866,43 @@ span[data-baseweb="tag"]{
 
 
 # ============================================================
-# HEADER
+# HEADER / HERO — say what this is in one glance, JP first
 # ============================================================
 
 st.markdown(
     """
 <div class='k'>
-DEPTH / FASHION DISCOVERY / V1.5
+DEPTH / FASHION DISCOVERY
 </div>
 <div class='rule'></div>
 """,
     unsafe_allow_html=True
 )
 
-
-# ============================================================
-# HERO
-# ============================================================
-
-a, b = st.columns(
-    [1.15, .85],
-    gap="large"
+st.markdown(
+    "<div style='font-size:clamp(2.6rem,8vw,4.6rem);font-weight:800;"
+    "line-height:1.08;letter-spacing:-.02em'>"
+    + t("知らない服に、<br>出会う。", "Find what you didn't<br>know to search for.")
+    + "</div>",
+    unsafe_allow_html=True,
 )
-
-with a:
-
-    st.title("GO\nDEEPER.")
-
-    st.write(
-        "Discover fashion you didn't know to search for. "
-        "Start with a brand, shop or line you already like — then go deeper."
-    )
-
-    st.markdown(
-        "<span class='acid'>DISCOVER ↘</span>",
-        unsafe_allow_html=True
-    )
-
-
-with b:
-
-    st.image(
-        "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1000&q=84",
-        width="stretch"
-    )
-
-    st.markdown(
-        "<div class='world'>DEPTH EDITORIAL / DISCOVERY STARTS HERE</div>",
-        unsafe_allow_html=True
-    )
-
-
-# ============================================================
-# DISCOVERY ROUTES
-# ============================================================
-
+st.write(t(
+    "好きなブランドを1つ選ぶだけ。似ているのに知らなかった服・靴・バッグが出てきます。",
+    "Pick one brand you like. DEPTH surfaces clothes, shoes and bags "
+    "you didn't know existed.",
+))
 st.markdown(
     """
-<div class='visual-strip'>
-<div class='k'>DISCOVERY ROUTES / PICK A DOOR</div>
+<div class='steps'>
+  <div class='step'><div class='n'>1</div><div class='jp'>選ぶ</div><div class='en'>Pick a favourite</div></div>
+  <div class='step'><div class='n'>2</div><div class='jp'>出会う</div><div class='en'>Discover</div></div>
+  <div class='step'><div class='n'>3</div><div class='jp'>保存・買う</div><div class='en'>Save / Buy</div></div>
 </div>
-
-<div class='discovery-grid'>
-  <div class='discovery-tile'><div class='eyebrow'>BRAND →</div><div class='name'>Known<br>to unknown.</div><div class='meta'>Brand → Line → Collaboration</div></div>
-  <div class='discovery-tile'><div class='eyebrow'>MODEL →</div><div class='name'>Beyond<br>the obvious.</div><div class='meta'>Icon → Alternative → Archive</div></div>
-  <div class='discovery-tile'><div class='eyebrow'>SHOP →</div><div class='name'>Follow<br>the curator.</div><div class='meta'>Shop → Label → Connection</div></div>
-  <div class='discovery-tile'><div class='eyebrow'>TASTE →</div><div class='name'>Start with<br>a feeling.</div><div class='meta'>Utility / Minimal / Heritage / Technical</div></div>
-</div>
-<div class='route-note'>Navigation first. Real product and model imagery will be connected only from authorized sources.</div>
 """,
-    unsafe_allow_html=True
+    unsafe_allow_html=True,
 )
+
+render_products([], "home", t("今のおすすめ", "EDITORIAL PICKS"))
 
 
 # ============================================================
@@ -954,26 +976,22 @@ choices = [
 ]
 
 st.markdown(
-    """
-<div class='rule'></div>
-<div class='k'>
-01 / YOUR TASTE
-</div>
-""",
-    unsafe_allow_html=True
+    "<div class='rule'></div><div class='k'>01 / "
+    + t("好きなものを選ぶ", "YOUR TASTE") + "</div>",
+    unsafe_allow_html=True,
 )
 
-st.markdown(
-    "Choose up to five brands, shops or lines you already like. "
-    "There is no required starting brand."
-)
+st.markdown(t(
+    "好きなブランド・ショップ・ラインを最大5つまで。",
+    "Choose up to five brands, shops or lines you already like.",
+))
 
 selected = st.multiselect(
     "Taste",
     choices,
     default=[],
     max_selections=5,
-    placeholder="Start with a brand, shop or line…",
+    placeholder=t("ブランド名で探す…", "Start with a brand…"),
     label_visibility="collapsed"
 )
 
@@ -1528,7 +1546,6 @@ DISCOVERY DETAIL
             "after MVP demand validation."
         )
 
-    render_products(selected, "sel", "05 / PRODUCT DISCOVERY")
 
 
 # ============================================================
@@ -1548,17 +1565,17 @@ START SOMEWHERE
         unsafe_allow_html=True
     )
 
-    st.markdown("### Start with something you already like.")
-    st.write(
-        "Choose a brand, shop or line above. DEPTH will use that starting point "
-        "to surface a familiar connection, a deeper cut and a less obvious discovery."
-    )
+    st.markdown(t("### まずは1つ選んでみてください。", "### Start with something you already like."))
+    st.write(t(
+        "選ぶと、王道・深掘り・意外な出会いの3つが出てきます。",
+        "DEPTH will surface a familiar connection, a deeper cut and a "
+        "less obvious discovery.",
+    ))
     st.caption(
         "Models, sneakers, collaborations and archive pieces are planned for the "
         "Fashion Graph as verified data sources are connected."
     )
 
-    render_products([], "home", "EDITORIAL PICKS / PRODUCT DISCOVERY")
 
 
 # ============================================================
@@ -1592,6 +1609,16 @@ st.caption(
 # ============================================================
 
 with st.sidebar:
+
+    lang_choice = st.radio(
+        "Language", ["日本語", "EN"],
+        index=0 if st.session_state.lang == "ja" else 1,
+        horizontal=True, label_visibility="collapsed",
+    )
+    new_lang = "ja" if lang_choice == "日本語" else "en"
+    if new_lang != st.session_state.lang:
+        st.session_state.lang = new_lang
+        st.rerun()
 
     st.markdown(
         "### DEPTH"
@@ -1627,33 +1654,3 @@ with st.sidebar:
         )
 
     st.markdown("---")
-
-    st.markdown(
-        "### MVP SOURCE"
-    )
-
-    st.caption(
-        f"Source: {st.session_state.source}"
-    )
-
-    st.caption(
-        f"Campaign: {st.session_state.campaign}"
-    )
-
-    st.markdown("---")
-
-    st.caption(
-        "Example tracked links:"
-    )
-
-    st.code(
-        "?src=reddit&campaign=wtaps"
-    )
-
-    st.code(
-        "?src=google&campaign=auralee"
-    )
-
-    st.code(
-        "?src=instagram&campaign=tokyo"
-    )

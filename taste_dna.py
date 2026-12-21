@@ -62,7 +62,7 @@ PRODUCT_FIELDS = [
     "category", "country", "era", "season", "color", "material",
     "silhouette", "functionality",
     *[f"dna_{axis}" for axis in AXES],
-    "why_this", "condition_type", "image_url", "image_rights",
+    "why_this", "why_this_ja", "condition_type", "image_url", "image_rights",
     "retailer", "product_url", "price", "currency", "shipping",
     "duties_estimate", "stock", "sizes", "condition_note",
     "affiliate_url", "fetched_at", "verification_status", "source",
