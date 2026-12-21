@@ -612,7 +612,7 @@ def unsave_entity(name):
 # ============================================================
 
 @st.cache_data(ttl=3600)
-def _catalog():
+def _catalog(catalog_version="2026-12-21-v16"):
     return load_products()
 
 
@@ -1593,7 +1593,7 @@ COME BACK DEEPER
 )
 
 st.markdown(
-    "### Save what hits. Return for what you did not know to search for."
+    "### 刺さったものは保存。知らなかったものに、また出会いに。"
 )
 
 st.caption(
