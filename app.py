@@ -1,10 +1,27 @@
 import streamlit as st
 import csv
+import os
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 from recommendation_engine_v02 import recommend, ENT, REL, BY_NAME
+from taste_dna import (
+    AXIS_LABELS, EDITORIAL_PROFILE, load_products, score_products,
+)
+
+# Test deployments must never pollute production analytics.
+# Set DEPTH_ANALYTICS=off (env or Streamlit secret) on any test app.
+def _analytics_enabled():
+    if os.environ.get("DEPTH_ANALYTICS", "").lower() == "off":
+        return False
+    try:
+        return str(st.secrets.get("depth", {}).get("analytics", "on")).lower() != "off"
+    except Exception:
+        return True
+
+ANALYTICS_ENABLED = _analytics_enabled()
+DEBUG = os.environ.get("DEPTH_DEBUG", "") == "1"
 
 try:
     from supabase import create_client
@@ -17,7 +34,7 @@ except Exception:
 # ============================================================
 
 st.set_page_config(
-    page_title="DEPTH — Japanese Fashion Discovery",
+    page_title="DEPTH — Fashion Discovery",
     page_icon="↘",
     layout="wide"
 )
@@ -66,6 +83,9 @@ if "logged_session" not in st.session_state:
 if "saved_entities" not in st.session_state:
     st.session_state.saved_entities = []
 
+if "saved_products" not in st.session_state:
+    st.session_state.saved_products = []
+
 if "focus" not in st.session_state:
     st.session_state.focus = None
 
@@ -97,6 +117,9 @@ def get_supabase():
 
 def log_event(event, selected="", mode="", entity="", depth=""):
 
+    if not ANALYTICS_ENABLED:
+        return
+
     row = {
         "ts_utc": datetime.now(timezone.utc).isoformat(),
         "session_id": st.session_state.session_id,
@@ -113,7 +136,7 @@ def log_event(event, selected="", mode="", entity="", depth=""):
 
     db, db_error = get_supabase()
 
-    if db_error:
+    if db_error and DEBUG:
         st.error(f"Supabase connection error: {db_error}")
 
     if db is not None:
@@ -127,9 +150,8 @@ def log_event(event, selected="", mode="", entity="", depth=""):
             return
 
         except Exception as e:
-            st.error(
-                f"Supabase insert error: {type(e).__name__}: {e}"
-            )
+            if DEBUG:
+                st.error(f"Supabase insert error: {type(e).__name__}: {e}")
 
     # Local fallback
     try:
@@ -153,10 +175,8 @@ def log_event(event, selected="", mode="", entity="", depth=""):
             w.writerow(row)
 
     except Exception as e:
-
-        st.error(
-            f"Local log error: {type(e).__name__}: {e}"
-        )
+        if DEBUG:
+            st.error(f"Local log error: {type(e).__name__}: {e}")
 
 
 # ============================================================
@@ -567,6 +587,87 @@ def unsave_entity(name):
 
 
 # ============================================================
+# PRODUCT DISCOVERY (Taste DNA)
+# ============================================================
+
+@st.cache_data(ttl=3600)
+def _catalog():
+    return load_products()
+
+
+def render_products(seed_brands, key_prefix, heading="PRODUCT DISCOVERY"):
+    """CORE / NEAR / DISCOVERY product cards.
+
+    Only verified products render. Images render only with displayable
+    rights; prices only with currency + fetch date. FIND IT goes to the
+    affiliate URL when present, otherwise the verified product page.
+    """
+    scored = score_products(
+        _catalog(), EDITORIAL_PROFILE, seed_brands=set(seed_brands or [])
+    )
+    visible = [s for s in scored if s.classification != "OUT"]
+    if not visible:
+        return
+
+    st.markdown(
+        f"<div class='rule'></div><div class='k'>{heading}</div>",
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        "Real models, judged by design — not by logo. "
+        "WHY THIS shows the Taste DNA axes behind each pick."
+    )
+
+    groups = {}
+    for s in visible:
+        groups.setdefault(s.classification, []).append(s)
+
+    for cls in ("CORE", "NEAR", "DISCOVERY"):
+        items = groups.get(cls, [])[:3]
+        if not items:
+            continue
+        st.markdown(f"<div class='k'>{cls}</div>", unsafe_allow_html=True)
+        cols = st.columns(len(items))
+        for col, s in zip(cols, items):
+            p = s.product
+            with col:
+                if p.image_displayable:
+                    st.image(p.image_url, width="stretch")
+                st.markdown(
+                    f"<div class='cardtitle'>{p.brand}</div>",
+                    unsafe_allow_html=True,
+                )
+                st.markdown(f"**{p.model_name}**")
+                meta = " / ".join(
+                    x for x in [p.category, p.country, p.color] if x
+                )
+                if meta:
+                    st.caption(meta.upper())
+                st.caption("WHY THIS — " + s.why)
+                if s.top_axes:
+                    st.caption(
+                        " · ".join(AXIS_LABELS[a] for a in s.top_axes)
+                    )
+                if p.price_displayable:
+                    st.caption(
+                        f"{p.price} {p.currency} · checked {p.fetched_at}"
+                    )
+                label = f"{p.brand} {p.model_name}"
+                if p.product_id in st.session_state.saved_products:
+                    if st.button("SAVED ✓", key=f"{key_prefix}_sv_{p.product_id}"):
+                        st.session_state.saved_products.remove(p.product_id)
+                        st.rerun()
+                elif st.button("SAVE +", key=f"{key_prefix}_save_{p.product_id}"):
+                    st.session_state.saved_products.append(p.product_id)
+                    log_event("save_click", list(seed_brands or []),
+                              cls, label, "")
+                    st.rerun()
+                url = (p.affiliate_url or p.product_url or "").strip()
+                if url:
+                    st.link_button("FIND IT ↗", url)
+
+
+# ============================================================
 # CSS
 # ============================================================
 
@@ -715,7 +816,7 @@ span[data-baseweb="tag"]{
 st.markdown(
     """
 <div class='k'>
-DEPTH / JAPANESE FASHION DISCOVERY / V0.7.2
+DEPTH / FASHION DISCOVERY / V1.5
 </div>
 <div class='rule'></div>
 """,
@@ -737,7 +838,7 @@ with a:
     st.title("GO\nDEEPER.")
 
     st.write(
-        "Discover Japanese fashion you didn't know to search for. "
+        "Discover fashion you didn't know to search for. "
         "Start with a brand, shop or line you already like — then go deeper."
     )
 
@@ -751,7 +852,7 @@ with b:
 
     st.image(
         "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1000&q=84",
-        use_container_width=True
+        width="stretch"
     )
 
     st.markdown(
@@ -817,7 +918,7 @@ with st.expander(
 
                 st.image(
                     v["image"],
-                    use_container_width=True
+                    width="stretch"
                 )
 
                 st.markdown(
@@ -1015,7 +1116,7 @@ if selected:
 
             st.image(
                 visual["image"],
-                use_container_width=True
+                width="stretch"
             )
 
             st.markdown(
@@ -1128,7 +1229,7 @@ DISCOVERY DETAIL
 
             st.image(
                 detail_visual["image"],
-                use_container_width=True
+                width="stretch"
             )
 
         with right:
@@ -1319,7 +1420,7 @@ DISCOVERY DETAIL
 
             st.image(
                 visual["image"],
-                use_container_width=True
+                width="stretch"
             )
 
             relation_label = (
@@ -1427,6 +1528,8 @@ DISCOVERY DETAIL
             "after MVP demand validation."
         )
 
+    render_products(selected, "sel", "05 / PRODUCT DISCOVERY")
+
 
 # ============================================================
 # EMPTY STATE
@@ -1454,6 +1557,8 @@ START SOMEWHERE
         "Models, sneakers, collaborations and archive pieces are planned for the "
         "Fashion Graph as verified data sources are connected."
     )
+
+    render_products([], "home", "EDITORIAL PICKS / PRODUCT DISCOVERY")
 
 
 # ============================================================
@@ -1493,7 +1598,7 @@ with st.sidebar:
     )
 
     st.caption(
-        "Japanese Fashion Discovery"
+        "Taste-driven Fashion Discovery"
     )
 
     st.markdown("---")
