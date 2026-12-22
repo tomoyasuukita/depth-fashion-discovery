@@ -1154,11 +1154,11 @@ if selected:
             )
 
             st.caption(copy)
-            st.caption("OPEN → WHY THIS → SAVE / GO DEEPER / FIND IT")
+            st.caption(t("開く → 理由を見る → 保存 / 深掘り / 買える場所", "OPEN → WHY THIS → SAVE / GO DEEPER / FIND IT"))
 
 
             if st.button(
-                "EXPLORE ↘",
+                t("くわしく見る ↘", "EXPLORE ↘"),
                 key=f"x_{mode}_{name}"
             ):
 
@@ -1204,7 +1204,7 @@ if selected:
             else:
 
                 if st.button(
-                    "SAVE TO MY DEPTH +",
+                    t("保存 +", "SAVE TO MY DEPTH +"),
                     key=f"save_{mode}_{name}"
                 ):
 
@@ -1319,7 +1319,7 @@ DISCOVERY DETAIL
             ):
 
                 if st.button(
-                    "SAVE TO MY DEPTH ↘",
+                    t("保存 ↘", "SAVE TO MY DEPTH ↘"),
                     key=f"detail_save_{detail_name}"
                 ):
 
@@ -1512,7 +1512,7 @@ DISCOVERY DETAIL
             else:
 
                 st.caption(
-                    "SAVED TO MY DEPTH ✓"
+                    t("保存済み ✓", "SAVED TO MY DEPTH ✓")
                 )
 
 
