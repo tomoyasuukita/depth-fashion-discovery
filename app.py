@@ -695,10 +695,10 @@ def render_products(seed_brands, key_prefix, heading="PRODUCT DISCOVERY"):
                     )
                 label = f"{p.brand} {p.model_name}"
                 if p.product_id in st.session_state.saved_products:
-                    if st.button("SAVED ✓", key=f"{key_prefix}_sv_{p.product_id}"):
+                    if st.button(t("保存済み ✓", "SAVED ✓"), key=f"{key_prefix}_sv_{p.product_id}"):
                         st.session_state.saved_products.remove(p.product_id)
                         st.rerun()
-                elif st.button("SAVE +", key=f"{key_prefix}_save_{p.product_id}"):
+                elif st.button(t("保存 +", "SAVE +"), key=f"{key_prefix}_save_{p.product_id}"):
                     st.session_state.saved_products.append(p.product_id)
                     log_event("save_click", list(seed_brands or []),
                               cls, label, "")
@@ -902,7 +902,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-render_products([], "home", t("今のおすすめ", "EDITORIAL PICKS"))
 
 
 # ============================================================
@@ -910,7 +909,7 @@ render_products([], "home", t("今のおすすめ", "EDITORIAL PICKS"))
 # ============================================================
 
 with st.expander(
-    f"MY DEPTH / {len(st.session_state.saved_entities)} SAVED",
+    t(f"保存したもの / {len(st.session_state.saved_entities)}件", f"MY DEPTH / {len(st.session_state.saved_entities)} SAVED"),
     expanded=False
 ):
 
@@ -1020,6 +1019,13 @@ for k, v in [
 
     if v:
         extra[k] = 100
+
+# Product picks come right after step 1 (pick), and respond to it.
+render_products(
+    selected, "home",
+    t("あなたへのおすすめ", "FOR YOU") if selected
+    else t("今のおすすめ", "EDITORIAL PICKS"),
+)
 
 
 # ============================================================
@@ -1634,7 +1640,7 @@ with st.sidebar:
         len(st.session_state.saved_entities)
         + len(st.session_state.saved_products)
     )
-    st.markdown(f"**MY DEPTH — {saved_total} SAVED**")
+    st.markdown(t(f"**保存したもの — {saved_total}件**", f"**MY DEPTH — {saved_total} SAVED**"))
 
     if saved_total:
 
@@ -1650,7 +1656,7 @@ with st.sidebar:
     else:
 
         st.caption(
-            "Nothing saved yet."
+            t("まだ保存がありません。", "Nothing saved yet.")
         )
 
     st.markdown("---")
