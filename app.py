@@ -1073,12 +1073,9 @@ if selected:
     # ========================================================
 
     st.markdown(
-        """
-<div class='rule'></div>
-<div class='k'>
-02 / " + t("次の出会い", "NEXT DISCOVERY") + "
-</div>
-""",
+        "<div class='rule'></div><div class='k'>02 / "
+        + t("次の出会い", "NEXT DISCOVERY")
+        + "</div>",
         unsafe_allow_html=True
     )
 
@@ -1244,13 +1241,9 @@ if selected:
         )
 
         st.markdown(
-            """
-<div class='rule'></div>
-<div class='k'>
-DISCOVERY DETAIL
-</div>
-""",
-            unsafe_allow_html=True
+            "<div class='rule'></div><div class='k'>"
+            + t("くわしく見る", "DISCOVERY DETAIL") + "</div>",
+            unsafe_allow_html=True,
         )
 
         left, right = st.columns(
@@ -1362,17 +1355,13 @@ DISCOVERY DETAIL
     # ========================================================
 
     st.markdown(
-        """
-<div class='rule'></div>
-<div class='k'>
-03 / RABBIT HOLE
-</div>
-""",
-        unsafe_allow_html=True
+        "<div class='rule'></div><div class='k'>03 / "
+        + t("つながりをたどる", "RABBIT HOLE") + "</div>",
+        unsafe_allow_html=True,
     )
 
     st.markdown(
-        f"## From {focus}, keep going ↘"
+        t(f"## {focus} から、さらに深く ↘", f"## From {focus}, keep going ↘")
     )
 
 
@@ -1530,12 +1519,8 @@ DISCOVERY DETAIL
     # ========================================================
 
     st.markdown(
-        """
-<div class='rule'></div>
-<div class='k'>
-04 / " + t("買える場所", "FIND IT") + "
-</div>
-""",
+        "<div class='rule'></div><div class='k'>04 / "
+        + t("買える場所", "FIND IT") + "</div>",
         unsafe_allow_html=True
     )
 
@@ -1571,13 +1556,8 @@ DISCOVERY DETAIL
 else:
 
     st.markdown(
-        """
-<div class='rule'></div>
-<div class='k'>
-" + t("まずはここから", "START SOMEWHERE") + "
-</div>
-"""
-        ,
+        "<div class='rule'></div><div class='k'>"
+        + t("まずはここから", "START SOMEWHERE") + "</div>",
         unsafe_allow_html=True
     )
 
@@ -1600,12 +1580,8 @@ else:
 # ============================================================
 
 st.markdown(
-    """
-<div class='rule'></div>
-<div class='k'>
-" + t("また、深く", "COME BACK DEEPER") + "
-</div>
-""",
+    "<div class='rule'></div><div class='k'>"
+    + t("また、深く", "COME BACK DEEPER") + "</div>",
     unsafe_allow_html=True
 )
 
