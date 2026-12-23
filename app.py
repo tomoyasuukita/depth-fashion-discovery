@@ -616,6 +616,15 @@ def _catalog(catalog_version="2026-12-21-v16"):
     return load_products()
 
 
+CATEGORY_JA = {
+    "jacket": "ジャケット", "shirt": "シャツ", "shirt jacket": "シャツジャケット",
+    "sneakers": "スニーカー", "insulated jacket": "中綿ジャケット",
+    "down jacket": "ダウンジャケット", "moc shoe": "モックシューズ",
+    "coat": "コート", "pants": "パンツ", "bag": "バッグ", "cap": "キャップ",
+    "vest": "ベスト", "sweatshirt": "スウェット", "knit": "ニット",
+}
+
+
 def render_products(seed_brands, key_prefix, heading="PRODUCT DISCOVERY"):
     """CORE / NEAR / DISCOVERY product cards.
 
@@ -666,7 +675,7 @@ def render_products(seed_brands, key_prefix, heading="PRODUCT DISCOVERY"):
                     # carries the card instead of a fake product photo.
                     st.markdown(
                         f"<div class='pblock pblock-{cls.lower()}'>"
-                        f"<div class='pblock-cat'>{(p.category or '').upper()}</div>"
+                        f"<div class='pblock-cat'>{CATEGORY_JA.get((p.category or '').strip().lower(), (p.category or '').upper()) if st.session_state.lang == 'ja' else (p.category or '').upper()}</div>"
                         f"<div class='pblock-brand'>{p.brand}</div></div>",
                         unsafe_allow_html=True,
                     )
@@ -951,7 +960,7 @@ with st.expander(
                 )
 
                 if st.button(
-                    "REMOVE",
+                    t("外す", "REMOVE"),
                     key=f"remove_{name}"
                 ):
 
@@ -997,15 +1006,15 @@ selected = st.multiselect(
 c1, c2, c3, c4, c5 = st.columns(5)
 
 with c1:
-    street = st.toggle("STREET", False)
+    street = st.toggle(t("ストリート","STREET"), False)
 with c2:
-    military = st.toggle("MILITARY", False)
+    military = st.toggle(t("ミリタリー","MILITARY"), False)
 with c3:
-    technical = st.toggle("TECHNICAL", False)
+    technical = st.toggle(t("テック","TECHNICAL"), False)
 with c4:
-    minimal = st.toggle("MINIMAL", False)
+    minimal = st.toggle(t("ミニマル","MINIMAL"), False)
 with c5:
-    heritage = st.toggle("HERITAGE", False)
+    heritage = st.toggle(t("ヘリテージ","HERITAGE"), False)
 
 extra = {}
 
@@ -1067,7 +1076,7 @@ if selected:
         """
 <div class='rule'></div>
 <div class='k'>
-02 / NEXT DISCOVERY
+02 / " + t("次の出会い", "NEXT DISCOVERY") + "
 </div>
 """,
         unsafe_allow_html=True
@@ -1077,21 +1086,21 @@ if selected:
     cards = [
 
         (
-            "SAFE",
+            t("王道", "SAFE"),
             r["SAFE"],
-            "Familiar enough to trust."
+            t("安心して選べる、近い存在。", "Familiar enough to trust.")
         ),
 
         (
-            "GO DEEPER",
+            t("深掘り", "GO DEEPER"),
             r["GO_DEEPER"],
-            "A familiar thread, taken somewhere less obvious."
+            t("好きな糸口から、少し先へ。", "A familiar thread, taken somewhere less obvious.")
         ),
 
         (
-            "SURPRISE ME",
+            t("意外な出会い", "SURPRISE ME"),
             r["SURPRISE_ME"],
-            "The one you probably weren't going to search for."
+            t("自分では探さなかったはずの1つ。", "The one you probably weren't going to search for.")
         ),
     ]
 
@@ -1193,7 +1202,7 @@ if selected:
             if name in st.session_state.saved_entities:
 
                 if st.button(
-                    "SAVED ✓",
+                    t("保存済み ✓", "SAVED ✓"),
                     key=f"saved_{mode}_{name}"
                 ):
 
@@ -1498,7 +1507,7 @@ DISCOVERY DETAIL
             ):
 
                 if st.button(
-                    "SAVE +",
+                    t("保存 +", "SAVE +"),
                     key=f"rabbit_save_{focus}_{name}"
                 ):
 
@@ -1524,15 +1533,16 @@ DISCOVERY DETAIL
         """
 <div class='rule'></div>
 <div class='k'>
-04 / FIND IT
+04 / " + t("買える場所", "FIND IT") + "
 </div>
 """,
         unsafe_allow_html=True
     )
 
-    st.write(
-        "Found something worth chasing?"
-    )
+    st.write(t(
+        "気になるもの、見つかりましたか？",
+        "Found something worth chasing?",
+    ))
 
     if st.button(
         f"FIND {focus.upper()} ↗"
@@ -1546,11 +1556,11 @@ DISCOVERY DETAIL
             entity_depth(focus)
         )
 
-        st.info(
-            "Interest recorded. "
-            "Purchase destinations will be connected "
-            "after MVP demand validation."
-        )
+        st.info(t(
+            "興味を記録しました。買える場所は、需要の確認後に接続します。",
+            "Interest recorded. Purchase destinations will be connected "
+            "after MVP demand validation.",
+        ))
 
 
 
@@ -1564,7 +1574,7 @@ else:
         """
 <div class='rule'></div>
 <div class='k'>
-START SOMEWHERE
+" + t("まずはここから", "START SOMEWHERE") + "
 </div>
 """
         ,
@@ -1577,10 +1587,11 @@ START SOMEWHERE
         "DEPTH will surface a familiar connection, a deeper cut and a "
         "less obvious discovery.",
     ))
-    st.caption(
+    st.caption(t(
+        "モデル・スニーカー・コラボ・アーカイブも、確認できたものから順に増やしていきます。",
         "Models, sneakers, collaborations and archive pieces are planned for the "
-        "Fashion Graph as verified data sources are connected."
-    )
+        "Fashion Graph as verified data sources are connected.",
+    ))
 
 
 
@@ -1592,22 +1603,24 @@ st.markdown(
     """
 <div class='rule'></div>
 <div class='k'>
-COME BACK DEEPER
+" + t("また、深く", "COME BACK DEEPER") + "
 </div>
 """,
     unsafe_allow_html=True
 )
 
-st.markdown(
-    "### 刺さったものは保存。知らなかったものに、また出会いに。"
-)
+st.markdown(t(
+    "### 刺さったものは保存。知らなかったものに、また出会いに。",
+    "### Save what hits. Return for what you did not know to search for.",
+))
 
-st.caption(
+st.caption(t(
+    "ブランド・ライン・ショップ・モデル・コラボ、そしてアーカイブまで、つながりを少しずつ広げています。",
     "DEPTH is building a Fashion Graph across brands, lines, shops, models, "
     "collaborations and — later — archive pieces. Current behavior events are "
     "measured for validation; recommendation rules are not automatically rewritten "
-    "from low-volume data."
-)
+    "from low-volume data.",
+))
 
 
 # ============================================================
