@@ -487,9 +487,19 @@ NEW_ENTITIES = {
 }
 
 
+BADGE_JA = {
+    "NEW": "新着",
+    "JUST ADDED": "追加したて",
+    "DEEP CUT": "深掘り",
+}
+
+
 def new_badge(name):
 
-    return NEW_ENTITIES.get(name)
+    badge = NEW_ENTITIES.get(name)
+    if badge and st.session_state.lang == "ja":
+        return BADGE_JA.get(badge, badge)
+    return badge
 
 
 # ============================================================
@@ -653,7 +663,7 @@ def render_products(seed_brands, key_prefix, heading="PRODUCT DISCOVERY"):
         groups.setdefault(s.classification, []).append(s)
 
     for cls in ("CORE", "NEAR", "DISCOVERY"):
-        items = groups.get(cls, [])[:3]
+        items = groups.get(cls, [])
         if not items:
             continue
         gloss = {"CORE": "王道", "NEAR": "近いけど新しい",
@@ -664,57 +674,61 @@ def render_products(seed_brands, key_prefix, heading="PRODUCT DISCOVERY"):
             else f"<div class='k'>{cls}</div>",
             unsafe_allow_html=True,
         )
-        cols = st.columns(len(items))
-        for col, s in zip(cols, items):
-            p = s.product
-            with col:
-                if p.image_displayable:
-                    st.image(p.image_url, width="stretch")
-                else:
-                    # No licensed image yet: a bold typographic block
-                    # carries the card instead of a fake product photo.
-                    st.markdown(
-                        f"<div class='pblock pblock-{cls.lower()}'>"
-                        f"<div class='pblock-cat'>{CATEGORY_JA.get((p.category or '').strip().lower(), (p.category or '').upper()) if st.session_state.lang == 'ja' else (p.category or '').upper()}</div>"
-                        f"<div class='pblock-brand'>{p.brand}</div></div>",
-                        unsafe_allow_html=True,
+        for row_start in range(0, len(items), 3):
+            row = items[row_start:row_start + 3]
+            cols = st.columns(len(row))
+            for col, s in zip(cols, row):
+                p = s.product
+                with col:
+                    if p.image_displayable:
+                        st.image(p.image_url, width="stretch")
+                    else:
+                        # No licensed image yet: a bold typographic block
+                        # carries the card instead of a fake product photo.
+                        st.markdown(
+                            f"<div class='pblock pblock-{cls.lower()}'>"
+                            f"<div class='pblock-cat'>{CATEGORY_JA.get((p.category or '').strip().lower(), (p.category or '').upper()) if st.session_state.lang == 'ja' else (p.category or '').upper()}</div>"
+                            f"<div class='pblock-brand'>{p.brand}</div></div>",
+                            unsafe_allow_html=True,
+                        )
+                    st.markdown(f"**{p.model_name}**")
+                    meta = " / ".join(
+                        x for x in [p.country, p.color] if x
                     )
-                st.markdown(f"**{p.model_name}**")
-                meta = " / ".join(
-                    x for x in [p.country, p.color] if x
-                )
-                if meta:
-                    st.caption(meta.upper())
-                why = (p.raw.get("why_this_ja") or "").strip() \
-                    if st.session_state.lang == "ja" else s.why
-                st.caption(why or s.why)
-                for axis in s.top_axes:
-                    label = AXIS_LABELS_JA[axis] \
-                        if st.session_state.lang == "ja" else AXIS_LABELS[axis]
-                    value = int(p.dna[axis])
-                    st.markdown(
-                        f"<div class='dna-row'><span>{label}</span>"
-                        f"<div class='dna-bar'><div style='width:{value}%'>"
-                        f"</div></div></div>",
-                        unsafe_allow_html=True,
-                    )
-                if p.price_displayable:
-                    st.caption(
-                        f"{p.price} {p.currency} · checked {p.fetched_at}"
-                    )
-                label = f"{p.brand} {p.model_name}"
-                if p.product_id in st.session_state.saved_products:
-                    if st.button(t("保存済み ✓", "SAVED ✓"), key=f"{key_prefix}_sv_{p.product_id}"):
-                        st.session_state.saved_products.remove(p.product_id)
+                    if meta:
+                        st.caption(meta.upper())
+                    why = (p.raw.get("why_this_ja") or "").strip() \
+                        if st.session_state.lang == "ja" else s.why
+                    st.caption(why or s.why)
+                    for axis in s.top_axes:
+                        label = AXIS_LABELS_JA[axis] \
+                            if st.session_state.lang == "ja" else AXIS_LABELS[axis]
+                        value = int(p.dna[axis])
+                        st.markdown(
+                            f"<div class='dna-row'><span>{label}</span>"
+                            f"<div class='dna-bar'><div style='width:{value}%'>"
+                            f"</div></div></div>",
+                            unsafe_allow_html=True,
+                        )
+                    if p.price_displayable:
+                        st.caption(
+                            f"{p.price} {p.currency} · "
+                            + t(f"確認日 {p.fetched_at}",
+                                f"checked {p.fetched_at}")
+                        )
+                    label = f"{p.brand} {p.model_name}"
+                    if p.product_id in st.session_state.saved_products:
+                        if st.button(t("保存済み ✓", "SAVED ✓"), key=f"{key_prefix}_sv_{p.product_id}"):
+                            st.session_state.saved_products.remove(p.product_id)
+                            st.rerun()
+                    elif st.button(t("保存 +", "SAVE +"), key=f"{key_prefix}_save_{p.product_id}"):
+                        st.session_state.saved_products.append(p.product_id)
+                        log_event("save_click", list(seed_brands or []),
+                                  cls, label, "")
                         st.rerun()
-                elif st.button(t("保存 +", "SAVE +"), key=f"{key_prefix}_save_{p.product_id}"):
-                    st.session_state.saved_products.append(p.product_id)
-                    log_event("save_click", list(seed_brands or []),
-                              cls, label, "")
-                    st.rerun()
-                url = (p.affiliate_url or p.product_url or "").strip()
-                if url:
-                    st.link_button(t("買える場所 ↗", "FIND IT ↗"), url)
+                    url = (p.affiliate_url or p.product_url or "").strip()
+                    if url:
+                        st.link_button(t("買える場所 ↗", "FIND IT ↗"), url)
 
 
 # ============================================================
@@ -1530,7 +1544,7 @@ if selected:
     ))
 
     if st.button(
-        f"FIND {focus.upper()} ↗"
+        t(f"{focus} の買える場所 ↗", f"FIND {focus.upper()} ↗")
     ):
 
         log_event(
